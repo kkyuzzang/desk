@@ -1,0 +1,2125 @@
+<!doctype html>
+<html lang="ko">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>교실 자리 배치</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    .app-container {
+      width: 100%;
+      min-height: 100%;
+      padding: 2rem;
+      overflow-y: auto;
+    }
+
+    .content-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    h1 {
+      text-align: center;
+      color: white;
+      margin: 0 0 1.5rem 0;
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    h2 {
+      color: #2d3748;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .start-page {
+      text-align: center;
+    }
+
+    .start-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-top: 2rem;
+      margin-bottom: 2rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .start-btn {
+      padding: 2rem;
+      border: none;
+      border-radius: 15px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .start-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .start-btn.primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .start-btn.secondary {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      color: white;
+    }
+
+    .start-btn-desc {
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      opacity: 0.9;
+      font-weight: 400;
+    }
+
+    .separation-page {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .separation-groups {
+      margin-top: 2rem;
+    }
+
+    .separation-group {
+      background: #f7fafc;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      border: 2px solid #e2e8f0;
+    }
+
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .group-title {
+      font-weight: 600;
+      color: #4a5568;
+      font-size: 1.1rem;
+    }
+
+    .group-input {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+
+    .group-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .add-group-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .add-group-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .separation-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .separation-actions button {
+      flex: 1;
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .continue-btn {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      color: white;
+    }
+
+    .continue-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(72, 187, 120, 0.4);
+    }
+
+    .back-btn {
+      background: #f7fafc;
+      color: #4a5568;
+      border: 2px solid #e2e8f0 !important;
+    }
+
+    .back-btn:hover {
+      background: #edf2f7;
+    }
+
+    .info-box {
+      background: #ebf4ff;
+      border-left: 4px solid #667eea;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      color: #2d3748;
+      line-height: 1.6;
+    }
+
+    .info-box strong {
+      color: #667eea;
+    }
+
+    .simple-guide {
+      background: #f7fafc;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 2rem;
+      text-align: left;
+    }
+
+    .simple-guide h3 {
+      color: #667eea;
+      font-size: 1.2rem;
+      margin-top: 0;
+      margin-bottom: 1rem;
+    }
+
+    .simple-guide ol {
+      margin: 0;
+      padding-left: 1.5rem;
+      line-height: 2;
+    }
+
+    .simple-guide li {
+      color: #4a5568;
+      margin-bottom: 0.5rem;
+    }
+
+    .input-section {
+      margin-bottom: 2rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    .class-info-group {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .class-info-input {
+      width: 70px;
+      padding: 0.7rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+      box-sizing: border-box;
+    }
+
+    .class-info-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .student-row {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+
+    .input-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0;
+      align-items: flex-end;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #4a5568;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .student-input {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+      box-sizing: border-box;
+    }
+
+    .student-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .submit-btn-inline {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      color: white;
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      white-space: nowrap;
+      min-width: 100px;
+    }
+
+    .submit-btn-inline:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(72, 187, 120, 0.4);
+    }
+    
+    .save-btn-inline {
+      background: linear-gradient(135deg, #805ad5 0%, #6b46c1 100%);
+      color: white;
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      white-space: nowrap;
+      min-width: 120px;
+    }
+
+    .save-btn-inline:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(128, 90, 213, 0.4);
+    }
+
+    .print-btn-inline {
+      background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+      color: white;
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      white-space: nowrap;
+      min-width: 100px;
+    }
+    
+    #teacher-print-btn {
+      min-width: 150px;
+    }
+
+    .print-btn-inline:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(49, 130, 206, 0.4);
+    }
+
+    #bw-mode-btn {
+      background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+    }
+
+    #bw-mode-btn:hover {
+      box-shadow: 0 10px 25px rgba(229, 62, 62, 0.4);
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      min-width: 150px;
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .shuffle-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .shuffle-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .shuffle-btn:disabled {
+      background: #cbd5e0;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .print-btn {
+      background: linear-gradient(135deg, #805ad5 0%, #6b46c1 100%);
+      color: white;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(128, 90, 213, 0.4);
+    }
+
+    .reset-btn {
+      background: #f7fafc;
+      color: #4a5568;
+      border: 2px solid #e2e8f0;
+    }
+
+    .reset-btn:hover {
+      background: #edf2f7;
+    }
+
+    body.printing-mode .input-section,
+    body.printing-mode .controls,
+    body.printing-mode .help-text,
+    body.printing-mode .legend {
+      display: none !important;
+    }
+
+    :root {
+      --print-seat-font-size: 16pt;
+      --print-row-height: 20mm;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 297mm;
+        height: 210mm;
+        margin: 0;
+        padding: 0;
+        overflow: hidden !important;
+      }
+
+      body {
+        background: white !important;
+      }
+
+      .app-container {
+        padding: 0 !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        display: flex !important;
+        align-items: stretch !important;
+        overflow: hidden !important;
+      }
+
+      .content-wrapper {
+        box-shadow: none !important;
+        padding: 8mm 8mm 18mm 8mm !important;
+        max-width: 100% !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        display: flex !important;
+        flex-direction: column !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+      }
+
+      .input-section,
+      .controls,
+      .help-text,
+      .legend {
+        display: none !important;
+      }
+
+      h1 {
+        font-size: 18pt !important;
+        margin: 0 0 2mm 0 !important;
+        padding: 2mm !important;
+        page-break-inside: avoid !important;
+        flex-shrink: 0 !important;
+        text-align: center !important;
+      }
+
+      .teacher-desk {
+        margin-top: 0 !important;
+        margin-bottom: 2mm !important;
+        padding: 2mm !important;
+        font-size: 16pt !important;
+        page-break-inside: avoid !important;
+        flex-shrink: 0 !important;
+        text-align: center !important;
+      }
+
+      .classroom-grid {
+        gap: 2mm !important;
+        margin-bottom: 0 !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        page-break-inside: avoid !important;
+        flex: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-evenly !important;
+        width: 100% !important;
+      }
+
+      .classroom-row {
+        gap: 2mm !important;
+        page-break-inside: avoid !important;
+        height: var(--print-row-height) !important;
+        max-height: var(--print-row-height) !important;
+        width: 100% !important;
+      }
+      
+      .aisle {
+        min-width: 3mm !important;
+        width: 3mm !important;
+      }
+
+      .seat {
+        border: 1.5pt solid #667eea !important;
+        font-size: 20pt !important;
+        font-weight: 700 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        aspect-ratio: auto !important;
+        border-radius: 2mm !important;
+        text-align: center !important;
+        word-wrap: break-word !important;
+        overflow: hidden !important;
+        line-height: 1.1 !important;
+      }
+      
+      .seat.occupied {
+        background: linear-gradient(135deg, #ebf4ff 0%, #e0e7ff 100%) !important;
+        color: #2d3748 !important;
+      }
+      
+      .seat.locked {
+        background: linear-gradient(135deg, #ebf4ff 0%, #e0e7ff 100%) !important;
+        border-color: #667eea !important;
+      }
+
+      .seat.locked::after {
+        display: none !important;
+      }
+      
+      .seat.extra-seat {
+        border-style: solid !important;
+        border-color: #999 !important;
+        background: white !important;
+      }
+
+      .seat.disabled {
+        background: #f5f5f5 !important;
+        border-color: #ccc !important;
+      }
+
+      .seat.disabled::before {
+        content: '\00d7';
+        font-size: 10pt !important;
+        color: #999 !important;
+      }
+
+      body.bw-mode h1 {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+        box-shadow: none !important;
+      }
+
+      body.bw-mode .teacher-desk {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+        box-shadow: none !important;
+      }
+
+      body.bw-mode .seat {
+        background: #ffffff !important;
+        border: 1px solid #000000 !important;
+        color: #000000 !important;
+      }
+      
+      body.bw-mode .seat.occupied {
+        background: #ffffff !important;
+        border: 1px solid #000000 !important;
+        color: #000000 !important;
+      }
+
+      body.bw-mode .seat.locked {
+        background: #ffffff !important;
+        border: 1px solid #000000 !important;
+        color: #000000 !important;
+      }
+
+      body.bw-mode .seat.extra-seat {
+        background: #ffffff !important;
+        border: 1px solid #000000 !important;
+        border-style: solid !important;
+        color: #000000 !important;
+      }
+
+      body.bw-mode .seat.disabled {
+        background: #ffffff !important;
+        border: 1px solid #000000 !important;
+      }
+
+      body.bw-mode .seat.disabled::before {
+        color: #000000 !important;
+      }
+
+      body.bw-mode .seat.locked::after {
+        display: none !important;
+      }
+      
+      body.bw-mode .aisle {
+        background: #ffffff !important;
+      }
+    }
+
+    .teacher-desk {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      text-align: center;
+      margin-top: 3rem;
+      margin-bottom: 3rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+    }
+
+    .classroom-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+    }
+
+    .classroom-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr) 2rem repeat(2, 1fr) 2rem repeat(2, 1fr);
+      gap: 0.8rem;
+      align-items: center;
+    }
+
+    .aisle {
+      height: 100%;
+      min-height: 60px;
+    }
+
+    .seat {
+      aspect-ratio: 1;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: white;
+      font-size: 1.4rem;
+      text-align: center;
+      word-break: keep-all;
+      position: relative;
+      min-height: 80px;
+      font-weight: 700;
+    }
+
+    .seat:hover {
+      border-color: #667eea;
+      transform: scale(1.05);
+    }
+
+    .seat.occupied {
+      background: linear-gradient(135deg, #ebf4ff 0%, #e0e7ff 100%);
+      border-color: #667eea;
+      color: #2d3748;
+      font-weight: 700;
+    }
+
+    .seat.locked {
+      background: linear-gradient(135deg, #fef5e7 0%, #ffeaa7 100%);
+      border-color: #f39c12;
+      border-width: 3px;
+    }
+
+    .seat.locked::after {
+      content: '🔒';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      font-size: 0.8rem;
+    }
+
+    .seat.disabled {
+      background: #f7fafc;
+      border-color: #cbd5e0;
+      color: #a0aec0;
+      cursor: not-allowed;
+      font-weight: 400;
+    }
+
+    .seat.disabled::before {
+      content: '✕';
+      font-size: 1.5rem;
+    }
+
+    .seat.shuffling {
+      animation: shuffle 0.5s ease-in-out;
+    }
+
+    @keyframes shuffle {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.1) rotate(-5deg); }
+      50% { transform: scale(0.9) rotate(5deg); }
+      75% { transform: scale(1.1) rotate(-5deg); }
+    }
+
+    .legend {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 2px solid #e2e8f0;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: #4a5568;
+    }
+
+    .legend-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 2px solid;
+    }
+
+    .legend-box.empty {
+      background: white;
+      border-color: #e2e8f0;
+    }
+
+    .legend-box.occupied {
+      background: linear-gradient(135deg, #ebf4ff 0%, #e0e7ff 100%);
+      border-color: #667eea;
+    }
+
+    .legend-box.locked {
+      background: linear-gradient(135deg, #fef5e7 0%, #ffeaa7 100%);
+      border-color: #f39c12;
+    }
+
+    .legend-box.disabled {
+      background: #f7fafc;
+      border-color: #cbd5e0;
+    }
+
+    .toast {
+      position: fixed;
+      top: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.5s;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .help-text {
+      font-size: 0.85rem;
+      color: #718096;
+      margin-top: 0.5rem;
+      font-style: italic;
+    }
+
+    .help-text a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+
+    .help-text a:hover {
+      color: #764ba2;
+      text-decoration: underline;
+    }
+
+    .seat.selected {
+      background: linear-gradient(135deg, #ffd89b 0%, #ff9a76 100%);
+      border-color: #ff6b6b;
+      border-width: 3px;
+      transform: scale(1.05);
+    }
+
+    .seat.selected::before {
+      content: '✅';
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      font-size: 1.2rem;
+    }
+
+    .seat.extra-seat {
+      border-style: dashed !important;
+      border-color: #cbd5e0 !important;
+      background: #fafafa;
+    }
+
+    body.bw-mode {
+      background: #ffffff !important;
+    }
+
+    body.bw-mode .content-wrapper {
+      background: #ffffff !important;
+    }
+
+    body.bw-mode h1,
+    body.bw-mode .teacher-desk,
+    body.bw-mode .submit-btn-inline,
+    body.bw-mode .shuffle-btn,
+    body.bw-mode .save-btn-inline,
+    body.bw-mode .print-btn-inline,
+    body.bw-mode .start-btn,
+    body.bw-mode .continue-btn,
+    body.bw-mode .add-group-btn,
+    body.bw-mode .toast {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border: 1px solid #000000 !important;
+    }
+
+    body.bw-mode .seat {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+      color: #000000 !important;
+    }
+
+    body.bw-mode .seat.occupied {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+      color: #000000 !important;
+    }
+
+    body.bw-mode .seat.locked {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+      color: #000000 !important;
+    }
+
+    body.bw-mode .seat.selected {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+      color: #000000 !important;
+    }
+
+    body.bw-mode .seat.extra-seat {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+      color: #000000 !important;
+    }
+
+    body.bw-mode .seat.disabled {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+      color: #000000 !important;
+    }
+
+    body.bw-mode .aisle {
+      background: #ffffff !important;
+    }
+
+    body.bw-mode label,
+    body.bw-mode h2,
+    body.bw-mode h3,
+    body.bw-mode .help-text,
+    body.bw-mode .legend-item,
+    body.bw-mode .info-box,
+    body.bw-mode .group-title,
+    body.bw-mode .start-btn-desc {
+      color: #000000 !important;
+    }
+
+    body.bw-mode .student-input,
+    body.bw-mode .class-info-input,
+    body.bw-mode .group-input {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+      color: #000000 !important;
+    }
+
+    body.bw-mode .reset-btn,
+    body.bw-mode .back-btn {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+      color: #000000 !important;
+    }
+
+    body.bw-mode .info-box {
+      background: #ffffff !important;
+      border-left: 4px solid #000000 !important;
+    }
+
+    body.bw-mode .simple-guide {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+    }
+
+    body.bw-mode .separation-group {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+    }
+
+    body.bw-mode .legend-box {
+      background: #ffffff !important;
+      border: 1px solid #000000 !important;
+    }
+
+    #bw-mode-btn.active {
+      background: #ffffff !important;
+      color: #000000 !important;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    body.bw-mode #bw-mode-btn.active {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border: 1px solid #000000 !important;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container">
+   <div class="content-wrapper">
+    <div id="start-page" class="page active start-page">
+     <h1 id="main-title">교실 자리 배치</h1>
+     <div class="start-buttons"><button class="start-btn primary" id="go-to-separation-btn"> 🎯 분리 배치 설정하기 
+       <div class="start-btn-desc">
+        특정 학생들이 서로 떨어지도록 사전 설정
+       </div></button> <button class="start-btn secondary" id="go-to-main-btn"> ⚡ 바로 자리 배치 시작 
+       <div class="start-btn-desc">
+        별도 설정 없이 바로 배치 진행
+       </div></button>
+     </div>
+     <div class="simple-guide">
+      <h3>📖 사용 방법</h3>
+      <ol>
+       <li><strong>🎯분리 배치 설정:</strong> 서로 붙으면 안 되는 학생들을 미리 그룹으로 설정하세요</li>
+       <li><strong>🪑자리 배치:</strong> 학생 명단을 입력하고 입력 완료 버튼을 누르면 자동으로 배치됩니다</li>
+       <li><strong>⚠️ 주의:</strong> 학생들 앞에서는 자리 배치 페이지만 보여주세요!</li>
+      </ol>
+     </div>
+     <div class="help-text" style="margin-top: 2rem; text-align: center; border-top: 2px solid #e2e8f0; padding-top: 1.5rem; font-size: 0.95rem;"><strong>👨‍🏫 만든 사람:</strong> 경기도 지구과학 교사 뀨짱 이윤규 | <strong>💬 문의:</strong> <a href="https://open.kakao.com/o/s7hVU65h" target="_blank" rel="noopener noreferrer">개발자 오픈채팅으로 연락하기</a> | <strong>📅 버전:</strong> ver.2025
+     </div>
+    </div>
+    <div id="separation-page" class="page separation-page">
+     <h1>🎯 분리 배치 설정</h1>
+     <div class="info-box"><strong>🖱️사용 방법:</strong> 서로 붙으면 안 되는 학생들의 이름을 그룹으로 입력하세요. 같은 그룹 내 학생들은 자리 배치 시 절대 인접(상하좌우,대각선)하지 않습니다. (학생들에게는 완전히 랜덤으로 보입니다!)
+     </div>
+     <div id="separation-groups-container" class="separation-groups">
+     </div><button class="add-group-btn" id="add-separation-group-btn">+ 새 그룹 추가</button> <button class="reset-btn" id="reset-groups-btn" style="width: 100%; margin-bottom: 1rem;">전체 그룹 초기화</button>
+     <div class="separation-actions"><button class="back-btn" id="back-to-start-btn">돌아가기</button> <button class="continue-btn" id="continue-to-main-btn">자리 배치 시작</button>
+     </div>
+     <div class="info-box" style="margin-top: 2rem; background: #fff5f5; border-left-color: #e53e3e;"><strong>⚠️ 중요: 학생들 앞에서는 자리 배치 페이지만 보여주세요!</strong><br>
+       이 페이지에서 분리 배치를 미리 설정한 후, 학생들 앞에서는 자리 배치 페이지만 보여주세요.<br>
+       자리 바꾸기 버튼을 누르면 학생들에게는 랜덤으로 보이지만, 설정한 학생들은 자동으로 떨어져 배치됩니다!
+     </div>
+    </div>
+    <div id="main-page" class="page">
+     <h1 id="seating-title">🪑 자리 배치</h1>
+     <div class="input-section">
+      <div class="input-row">
+       <div class="class-info-group"><label for="grade-input">학년</label> <input type="number" id="grade-input" class="class-info-input" placeholder="2" min="1" max="6">
+       </div>
+       <div class="class-info-group"><label for="class-input">반</label> <input type="number" id="class-input" class="class-info-input" placeholder="1" min="1" max="20">
+       </div>
+       <div class="class-info-group"><label for="count-input">인원</label> <input type="number" id="count-input" class="class-info-input" placeholder="25" min="1" max="100">
+       </div>
+       <div class="button-group"><button class="submit-btn-inline" id="submit-btn">입력 완료</button> <button class="save-btn-inline" id="save-btn">이미지 저장</button> <button class="print-btn-inline" id="print-btn">출력하기</button> <button class="print-btn-inline" id="teacher-print-btn">교사 입장 출력</button> <button class="print-btn-inline" id="bw-mode-btn">흑백 모드</button>
+       </div>
+      </div>
+      <div class="student-row">
+       <div class="input-group"><label for="student-input" id="input-label">학생 이름을 콤마(,)로 구분하여 입력하세요</label> <textarea id="student-input" class="student-input" rows="3" placeholder="예시: 유재석, 박명수, 노홍철, 정준하, 정형돈, 하하, 길"></textarea>
+       </div>
+      </div>
+      <div class="help-text">
+       <strong>🖱️ 사용 방법:</strong> Ctrl+클릭으로 2개 좌석 선택 후 학생 이동/교환 | 클릭으로 고정/해제 | 빈 좌석 더블클릭으로 활성/비활성화
+      </div>
+      <div class="help-text" style="margin-top: 0.3rem;">
+       <strong>💾 자동 저장:</strong> 학생 명단을 입력하고 입력 완료 버튼을 누르면 자동으로 배치되고 저장됩니다 | 다시 페이지를 열면 이전 배치가 자동으로 불러와집니다 | 전체 초기화를 누르면 저장도 초기화됩니다.
+      </div>
+      <div class="help-text" style="margin-top: 0.3rem;">
+       <strong>🖨️ 출력 방법:</strong> 이미지 저장 - PNG 파일로 다운로드 | 출력하기 - 학생 입장(앞에서 봄) | 교사 입장 출력 - 교사 입장(교탁 기준)
+      </div>
+      <div class="help-text" style="margin-top: 0.3rem;">
+       <strong>⚫ 흑백 모드:</strong> 흑백 모드 버튼으로 ON/OFF 전환 | 활성화 시 이미지와 출력물이 흑백으로 변경되어 잉크 절약 가능
+      </div>
+     </div>
+     <div class="controls"><button class="shuffle-btn" id="shuffle-btn">자리 바꾸기</button> <button class="reset-btn" id="reset-btn">전체 초기화</button>
+     </div>
+     <div class="teacher-desk" id="teacher-desk">
+      교탁
+     </div>
+     <div class="classroom-grid" id="classroom-grid"></div>
+     <div class="legend">
+      <div class="legend-item">
+       <div class="legend-box empty"></div><span>빈 좌석</span>
+      </div>
+      <div class="legend-item">
+       <div class="legend-box occupied"></div><span>배치된 좌석</span>
+      </div>
+      <div class="legend-item">
+       <div class="legend-box locked"></div><span>고정된 좌석</span>
+      </div>
+      <div class="legend-item">
+       <div class="legend-box disabled"></div><span>비활성 좌석</span>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="toast" id="toast">
+   자리 배치가 완료되었습니다!
+  </div>
+  <script>
+    const defaultConfig = {
+      main_title: "교실 자리 배치",
+      input_label: "학생 이름을 콤마(,)로 구분하여 입력하세요",
+      submit_button_text: "입력 완료",
+      shuffle_button_text: "자리 바꾸기",
+      save_button_text: "이미지 저장",
+      reset_button_text: "전체 초기화",
+      complete_message: "자리 배치가 완료되었습니다!",
+      teacher_desk_label: "교탁",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#2d3748",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#48bb78",
+      font_family: "Noto Sans KR",
+      font_size: 16
+    };
+
+    let students = [];
+    let seats = [];
+    const TOTAL_COLUMNS = 6;
+    let lockedSeats = new Map();
+    let disabledSeats = new Set();
+    let selectedSeats = [];
+    let isStudentListSubmitted = false;
+    let isPrintMode = false;
+    let isBWMode = false;
+    let separationGroups = [];
+    let separationGroupCounter = 0;
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      document.getElementById(pageId).classList.add('active');
+    }
+
+    function addSeparationGroup() {
+      separationGroupCounter++;
+      const groupId = `group-${separationGroupCounter}`;
+      const container = document.getElementById('separation-groups-container');
+      
+      const groupDiv = document.createElement('div');
+      groupDiv.className = 'separation-group';
+      groupDiv.dataset.groupId = groupId;
+      
+      groupDiv.innerHTML = `
+        <div class="group-header">
+          <div class="group-title">그룹 ${separationGroupCounter}</div>
+        </div>
+        <input 
+          type="text" 
+          class="group-input" 
+          placeholder="예시: 유재석, 박명수, 정준하 (콤마로 구분)"
+          data-group-id="${groupId}"
+        />
+      `;
+      
+      container.appendChild(groupDiv);
+      saveSeparationGroups();
+    }
+
+    function saveSeparationGroups() {
+      const inputs = document.querySelectorAll('.group-input');
+      separationGroups = Array.from(inputs)
+        .map(input => {
+          const names = input.value.trim();
+          if (!names) return null;
+          return names.split(',').map(s => s.trim()).filter(s => s);
+        })
+        .filter(group => group && group.length > 0);
+      
+      localStorage.setItem('separationGroups', JSON.stringify(separationGroups));
+    }
+
+    function loadSeparationGroups() {
+      const saved = localStorage.getItem('separationGroups');
+      if (saved) {
+        separationGroups = JSON.parse(saved);
+        const container = document.getElementById('separation-groups-container');
+        container.innerHTML = '';
+        
+        separationGroups.forEach((group, index) => {
+          separationGroupCounter++;
+          const groupId = `group-${separationGroupCounter}`;
+          
+          const groupDiv = document.createElement('div');
+          groupDiv.className = 'separation-group';
+          groupDiv.dataset.groupId = groupId;
+          
+          groupDiv.innerHTML = `
+            <div class="group-header">
+              <div class="group-title">그룹 ${separationGroupCounter}</div>
+            </div>
+            <input 
+              type="text" 
+              class="group-input" 
+              placeholder="예시: 유재석, 박명수, 정준하 (콤마로 구분)"
+              data-group-id="${groupId}"
+              value="${group.join(', ')}"
+            />
+          `;
+          
+          container.appendChild(groupDiv);
+        });
+      }
+    }
+
+    function getAdjacentSeats(seatIndex) {
+      const row = Math.floor(seatIndex / TOTAL_COLUMNS);
+      const col = seatIndex % TOTAL_COLUMNS;
+      const adjacent = [];
+
+      if (row > 0) adjacent.push(seatIndex - TOTAL_COLUMNS);
+      if (row < Math.floor(seats.length / TOTAL_COLUMNS) - 1) adjacent.push(seatIndex + TOTAL_COLUMNS);
+      if (col > 0) adjacent.push(seatIndex - 1);
+      if (col < TOTAL_COLUMNS - 1) adjacent.push(seatIndex + 1);
+      
+      if (row > 0 && col > 0) adjacent.push(seatIndex - TOTAL_COLUMNS - 1);
+      if (row > 0 && col < TOTAL_COLUMNS - 1) adjacent.push(seatIndex - TOTAL_COLUMNS + 1);
+      if (row < Math.floor(seats.length / TOTAL_COLUMNS) - 1 && col > 0) adjacent.push(seatIndex + TOTAL_COLUMNS - 1);
+      if (row < Math.floor(seats.length / TOTAL_COLUMNS) - 1 && col < TOTAL_COLUMNS - 1) adjacent.push(seatIndex + TOTAL_COLUMNS + 1);
+
+      return adjacent;
+    }
+
+    function canPlaceStudent(studentName, seatIndex, currentAssignments) {
+      const studentGroups = separationGroups.filter(group => 
+        group.some(name => name.toLowerCase() === studentName.toLowerCase())
+      );
+
+      if (studentGroups.length === 0) return true;
+
+      const adjacentSeats = getAdjacentSeats(seatIndex);
+      
+      for (const adjIndex of adjacentSeats) {
+        const adjacentStudent = currentAssignments[adjIndex];
+        if (!adjacentStudent) continue;
+
+        for (const group of studentGroups) {
+          if (group.some(name => name.toLowerCase() === adjacentStudent.toLowerCase())) {
+            return false;
+          }
+        }
+      }
+
+      return true;
+    }
+
+    function saveToLocalStorage() {
+      const data = {
+        students: students,
+        grade: document.getElementById('grade-input').value.trim(),
+        classNum: document.getElementById('class-input').value.trim(),
+        count: document.getElementById('count-input').value.trim(),
+        lockedSeats: Array.from(lockedSeats.entries()),
+        disabledSeats: Array.from(disabledSeats),
+        seatAssignments: seats.map(seat => seat.textContent),
+        isSubmitted: isStudentListSubmitted
+      };
+      localStorage.setItem('classroomSeating', JSON.stringify(data));
+    }
+
+    function loadFromLocalStorage() {
+      const saved = localStorage.getItem('classroomSeating');
+      if (!saved) return false;
+
+      try {
+        const data = JSON.parse(saved);
+        
+        students = data.students || [];
+        document.getElementById('grade-input').value = data.grade || '';
+        document.getElementById('class-input').value = data.classNum || '';
+        document.getElementById('count-input').value = data.count || '';
+        document.getElementById('student-input').value = students.join(', ');
+        
+        lockedSeats = new Map(data.lockedSeats || []);
+        disabledSeats = new Set(data.disabledSeats || []);
+        isStudentListSubmitted = data.isSubmitted || false;
+
+        if (isStudentListSubmitted && students.length > 0) {
+          updateTitle();
+          initializeGrid();
+          
+          setTimeout(() => {
+            data.seatAssignments.forEach((text, index) => {
+              if (seats[index]) {
+                seats[index].textContent = text;
+                if (text && text.trim() !== '') {
+                  seats[index].classList.add('occupied');
+                }
+                if (lockedSeats.has(index)) {
+                  seats[index].classList.add('locked');
+                }
+                if (disabledSeats.has(index)) {
+                  seats[index].classList.add('disabled');
+                }
+              }
+            });
+            showToast('📂 이전 자리 배치를 불러왔습니다!');
+          }, 100);
+        }
+
+        return true;
+      } catch (error) {
+        console.error('Failed to load saved data:', error);
+        return false;
+      }
+    }
+
+    function calculatePrintFontSize() {
+      const countInput = document.getElementById('count-input').value.trim();
+      const totalSeats = countInput ? parseInt(countInput) : students.length;
+      const totalRows = Math.ceil(totalSeats / TOTAL_COLUMNS);
+      
+      const pageHeight = 210;
+      const topMargin = 8;
+      const bottomMargin = 18;
+      const titleHeight = 10;
+      const teacherDeskHeight = 7;
+      const rowGap = 2;
+      
+      const availableHeight = pageHeight - topMargin - bottomMargin - titleHeight - teacherDeskHeight - (rowGap * (totalRows - 1));
+      const rowHeight = availableHeight / totalRows;
+      
+      const fontSize = 14;
+      
+      document.documentElement.style.setProperty('--print-seat-font-size', fontSize + 'pt');
+      document.documentElement.style.setProperty('--print-row-height', rowHeight + 'mm');
+      return fontSize;
+    }
+
+    function initializeGrid() {
+      const grid = document.getElementById('classroom-grid');
+      grid.innerHTML = '';
+      seats = [];
+
+      const countInput = document.getElementById('count-input').value.trim();
+      let totalSeats = countInput ? parseInt(countInput) : 0;
+      
+      if (totalSeats === 0 && students.length > 0) {
+        totalSeats = students.length;
+        document.getElementById('count-input').value = totalSeats.toString();
+      }
+      
+      if (totalSeats === 0) {
+        return;
+      }
+      
+      const totalRows = Math.ceil(totalSeats / TOTAL_COLUMNS);
+      
+      calculatePrintFontSize();
+
+      for (let row = 0; row < totalRows; row++) {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'classroom-row';
+        
+        const seatsInThisRow = Math.min(TOTAL_COLUMNS, totalSeats - (row * TOTAL_COLUMNS));
+        
+        for (let col = 0; col < seatsInThisRow; col++) {
+          const seatIndex = row * TOTAL_COLUMNS + col;
+          
+          const seat = document.createElement('div');
+          seat.className = 'seat';
+          seat.dataset.index = seatIndex;
+          
+          if (disabledSeats.has(seatIndex)) {
+            seat.classList.add('disabled');
+          }
+          
+          seat.addEventListener('click', handleSeatClick);
+          seat.addEventListener('dblclick', handleSeatDoubleClick);
+          
+          rowDiv.appendChild(seat);
+          seats.push(seat);
+          
+          if (col === 1 || col === 3) {
+            const aisle = document.createElement('div');
+            aisle.className = 'aisle';
+            rowDiv.appendChild(aisle);
+          }
+        }
+        
+        if (seatsInThisRow < TOTAL_COLUMNS) {
+          for (let col = seatsInThisRow; col < TOTAL_COLUMNS; col++) {
+            const seatIndex = row * TOTAL_COLUMNS + col;
+            
+            const seat = document.createElement('div');
+            seat.className = 'seat extra-seat';
+            seat.dataset.index = seatIndex;
+            seat.style.borderStyle = 'dashed';
+            seat.style.borderColor = '#cbd5e0';
+            
+            if (disabledSeats.has(seatIndex)) {
+              seat.classList.add('disabled');
+            }
+            
+            seat.addEventListener('click', handleSeatClick);
+            seat.addEventListener('dblclick', handleSeatDoubleClick);
+            
+            rowDiv.appendChild(seat);
+            seats.push(seat);
+            
+            if (col === 1 || col === 3) {
+              const aisle = document.createElement('div');
+              aisle.className = 'aisle';
+              rowDiv.appendChild(aisle);
+            }
+          }
+        }
+        
+        grid.appendChild(rowDiv);
+      }
+    }
+
+    function submitStudentList() {
+      const input = document.getElementById('student-input').value.trim();
+      
+      if (!input) {
+        showToast('⚠️ 학생 명단을 입력해주세요!');
+        return;
+      }
+
+      students = input.split(',').map(s => s.trim()).filter(s => s);
+      
+      if (students.length === 0) {
+        showToast('⚠️ 학생 명단을 입력해주세요!');
+        return;
+      }
+
+      const countInput = document.getElementById('count-input').value.trim();
+      if (!countInput || parseInt(countInput) < students.length) {
+        document.getElementById('count-input').value = students.length.toString();
+      }
+
+      updateTitle();
+      isStudentListSubmitted = true;
+      initializeGrid();
+      
+      setTimeout(() => {
+        shuffleSeats();
+      }, 300);
+    }
+
+    function updateTitle() {
+      const grade = document.getElementById('grade-input').value.trim();
+      const classNum = document.getElementById('class-input').value.trim();
+      const config = window.elementSdk?.config || defaultConfig;
+      const baseTitle = config.main_title || defaultConfig.main_title;
+      
+      const titleElement = document.getElementById('seating-title');
+      if (grade && classNum) {
+        titleElement.textContent = `${grade}-${classNum} ${baseTitle}`;
+      } else {
+        titleElement.textContent = baseTitle;
+      }
+    }
+
+    function handleSeatClick(e) {
+      const index = parseInt(e.currentTarget.dataset.index);
+      const seat = seats[index];
+      
+      if (disabledSeats.has(index)) return;
+      
+      if (e.ctrlKey && !seat.classList.contains('disabled')) {
+        handleSwapSelection(index, seat);
+        return;
+      }
+      
+      if (seat.textContent && !seat.classList.contains('disabled')) {
+        if (lockedSeats.has(index)) {
+          lockedSeats.delete(index);
+          seat.classList.remove('locked');
+        } else {
+          lockedSeats.set(index, seat.textContent);
+          seat.classList.add('locked');
+        }
+        saveToLocalStorage();
+      }
+    }
+
+    function handleSwapSelection(index, seat) {
+      const existingIndex = selectedSeats.findIndex(s => s.index === index);
+      if (existingIndex !== -1) {
+        selectedSeats.splice(existingIndex, 1);
+        seat.classList.remove('selected');
+      } else if (selectedSeats.length < 2) {
+        selectedSeats.push({ index, seat });
+        seat.classList.add('selected');
+      }
+
+      if (selectedSeats.length === 2) {
+        setTimeout(() => {
+          swapSeats();
+        }, 300);
+      }
+    }
+
+    function swapSeats() {
+      if (selectedSeats.length !== 2) return;
+
+      const [first, second] = selectedSeats;
+      
+      const tempText = first.seat.textContent;
+      first.seat.textContent = second.seat.textContent;
+      second.seat.textContent = tempText;
+
+      if (first.seat.textContent && first.seat.textContent.trim() !== '') {
+        first.seat.classList.add('occupied');
+        first.seat.classList.remove('extra-seat');
+        first.seat.style.borderStyle = 'solid';
+        first.seat.style.borderColor = '';
+      } else {
+        first.seat.classList.remove('occupied');
+      }
+      
+      if (second.seat.textContent && second.seat.textContent.trim() !== '') {
+        second.seat.classList.add('occupied');
+        second.seat.classList.remove('extra-seat');
+        second.seat.style.borderStyle = 'solid';
+        second.seat.style.borderColor = '';
+      } else {
+        second.seat.classList.remove('occupied');
+      }
+
+      const firstLocked = lockedSeats.has(first.index);
+      const secondLocked = lockedSeats.has(second.index);
+
+      if (firstLocked && secondLocked) {
+        const temp = lockedSeats.get(first.index);
+        lockedSeats.set(first.index, lockedSeats.get(second.index));
+        lockedSeats.set(second.index, temp);
+      } else if (firstLocked) {
+        lockedSeats.set(second.index, lockedSeats.get(first.index));
+        lockedSeats.delete(first.index);
+        first.seat.classList.remove('locked');
+        second.seat.classList.add('locked');
+      } else if (secondLocked) {
+        lockedSeats.set(first.index, lockedSeats.get(second.index));
+        lockedSeats.delete(second.index);
+        second.seat.classList.remove('locked');
+        first.seat.classList.add('locked');
+      }
+
+      first.seat.classList.remove('selected');
+      second.seat.classList.remove('selected');
+      selectedSeats = [];
+
+      showToast('✅ 좌석이 교환되었습니다!');
+      saveToLocalStorage();
+    }
+
+    function handleSeatDoubleClick(e) {
+      const index = parseInt(e.currentTarget.dataset.index);
+      const seat = seats[index];
+      
+      if (!seat.textContent || seat.textContent.trim() === '') {
+        if (disabledSeats.has(index)) {
+          disabledSeats.delete(index);
+          seat.classList.remove('disabled');
+          seat.textContent = '';
+        } else {
+          disabledSeats.add(index);
+          seat.classList.add('disabled');
+          seat.textContent = '';
+          if (lockedSeats.has(index)) {
+            lockedSeats.delete(index);
+          }
+        }
+        saveToLocalStorage();
+      }
+    }
+
+    function shuffleSeats() {
+      if (students.length === 0) {
+        showToast('⚠️ 학생 명단을 먼저 입력해주세요!');
+        return;
+      }
+
+      const countInput = document.getElementById('count-input').value.trim();
+      let totalSeats = countInput ? parseInt(countInput) : students.length;
+      
+      if (totalSeats < students.length) {
+        totalSeats = students.length;
+        document.getElementById('count-input').value = totalSeats.toString();
+        showToast('⚠️ 학생 수보다 인원이 적어서 자동으로 조정됩니다!');
+        initializeGrid();
+        setTimeout(() => shuffleSeats(), 500);
+        return;
+      }
+      
+      if (seats.length === 0 || seats.length < totalSeats) {
+        initializeGrid();
+        setTimeout(() => shuffleSeats(), 300);
+        return;
+      }
+
+      seats.forEach(seat => seat.classList.add('shuffling'));
+
+      setTimeout(() => {
+        const availableSeats = [];
+        for (let i = 0; i < totalSeats; i++) {
+          if (!lockedSeats.has(i) && !disabledSeats.has(i) && !seats[i].classList.contains('extra-seat')) {
+            availableSeats.push(i);
+          }
+        }
+
+        const studentsToAssign = students.filter(student => {
+          return ![...lockedSeats.values()].includes(student);
+        });
+
+        const currentAssignments = new Array(seats.length).fill(null);
+        
+        lockedSeats.forEach((student, index) => {
+          if (index < seats.length) {
+            currentAssignments[index] = student;
+          }
+        });
+
+        const shuffledStudents = [...studentsToAssign].sort(() => Math.random() - 0.5);
+        const shuffledSeats = [...availableSeats].sort(() => Math.random() - 0.5);
+
+        let attempts = 0;
+        const maxAttempts = 100;
+        let successfulPlacement = false;
+
+        while (attempts < maxAttempts && !successfulPlacement) {
+          const tempAssignments = [...currentAssignments];
+          let allPlaced = true;
+
+          for (let i = 0; i < shuffledStudents.length; i++) {
+            const student = shuffledStudents[i];
+            let placed = false;
+
+            for (let j = 0; j < shuffledSeats.length; j++) {
+              const seatIndex = shuffledSeats[(i + j) % shuffledSeats.length];
+              
+              if (tempAssignments[seatIndex] === null && 
+                  canPlaceStudent(student, seatIndex, tempAssignments)) {
+                tempAssignments[seatIndex] = student;
+                placed = true;
+                break;
+              }
+            }
+
+            if (!placed) {
+              allPlaced = false;
+              break;
+            }
+          }
+
+          if (allPlaced) {
+            successfulPlacement = true;
+            currentAssignments.splice(0, currentAssignments.length, ...tempAssignments);
+          } else {
+            shuffledStudents.sort(() => Math.random() - 0.5);
+            shuffledSeats.sort(() => Math.random() - 0.5);
+          }
+
+          attempts++;
+        }
+
+        if (!successfulPlacement) {
+          shuffledStudents.forEach((student, i) => {
+            if (i < shuffledSeats.length) {
+              currentAssignments[shuffledSeats[i]] = student;
+            }
+          });
+        }
+
+        seats.forEach((seat, index) => {
+          seat.classList.remove('shuffling', 'occupied');
+          if (!lockedSeats.has(index) && !disabledSeats.has(index)) {
+            seat.textContent = '';
+          }
+        });
+
+        lockedSeats.forEach((student, index) => {
+          if (seats[index]) {
+            seats[index].textContent = student;
+            seats[index].classList.add('occupied', 'locked');
+          }
+        });
+
+        currentAssignments.forEach((student, index) => {
+          if (student && !lockedSeats.has(index) && seats[index]) {
+            seats[index].textContent = student;
+            seats[index].classList.add('occupied');
+          }
+        });
+
+        const config = window.elementSdk?.config || defaultConfig;
+        showToast(config.complete_message || defaultConfig.complete_message);
+        saveToLocalStorage();
+      }, 500);
+    }
+
+    function resetAll() {
+      lockedSeats.clear();
+      disabledSeats.clear();
+      students = [];
+      document.getElementById('student-input').value = '';
+      document.getElementById('grade-input').value = '';
+      document.getElementById('class-input').value = '';
+      document.getElementById('count-input').value = '';
+      isStudentListSubmitted = false;
+      seats.forEach(seat => {
+        seat.textContent = '';
+        seat.className = 'seat';
+      });
+      selectedSeats.forEach(({ seat }) => {
+        seat.classList.remove('selected');
+      });
+      selectedSeats = [];
+      
+      const config = window.elementSdk?.config || defaultConfig;
+      document.getElementById('seating-title').textContent = config.main_title || defaultConfig.main_title;
+      
+      localStorage.removeItem('classroomSeating');
+      
+      initializeGrid();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    function toggleBWMode() {
+      isBWMode = !isBWMode;
+      const bwBtn = document.getElementById('bw-mode-btn');
+      
+      if (isBWMode) {
+        document.body.classList.add('bw-mode');
+        bwBtn.classList.add('active');
+        showToast('⚫ 흑백 모드가 활성화되었습니다!');
+      } else {
+        document.body.classList.remove('bw-mode');
+        bwBtn.classList.remove('active');
+        showToast('🎨 컬러 모드로 전환되었습니다!');
+      }
+    }
+
+    async function saveAsImage() {
+      if (students.length === 0 || !isStudentListSubmitted) {
+        showToast('⚠️ 먼저 학생 명단을 입력하고 배치해주세요!');
+        return;
+      }
+      
+      const inputSection = document.querySelector('.input-section');
+      const controls = document.querySelector('.controls');
+      const legend = document.querySelector('.legend');
+      const helpTexts = document.querySelectorAll('.help-text');
+      
+      const lockedSeatElements = document.querySelectorAll('.seat.locked');
+      lockedSeatElements.forEach(seat => {
+        seat.classList.remove('locked');
+        seat.style.background = 'linear-gradient(135deg, #ebf4ff 0%, #e0e7ff 100%)';
+        seat.style.borderColor = '#667eea';
+        seat.style.borderWidth = '2px';
+      });
+      
+      const disabledSeatElements = document.querySelectorAll('.seat.disabled');
+      const originalDisabledStyles = [];
+      disabledSeatElements.forEach(seat => {
+        originalDisabledStyles.push({
+          element: seat,
+          display: seat.style.display
+        });
+        seat.style.visibility = 'hidden';
+      });
+      
+      inputSection.style.display = 'none';
+      controls.style.display = 'none';
+      legend.style.display = 'none';
+      helpTexts.forEach(el => el.style.display = 'none');
+      
+      showToast('📸 이미지를 생성하는 중...');
+      
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      if (!window.html2canvas) {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+        document.head.appendChild(script);
+        
+        await new Promise((resolve, reject) => {
+          script.onload = resolve;
+          script.onerror = reject;
+        });
+        
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      
+      try {
+        const contentWrapper = document.querySelector('.content-wrapper');
+        const canvas = await html2canvas(contentWrapper, {
+          scale: 2,
+          backgroundColor: '#ffffff',
+          logging: false,
+          useCORS: true,
+          allowTaint: true
+        });
+        
+        const grade = document.getElementById('grade-input').value.trim();
+        const classNum = document.getElementById('class-input').value.trim();
+        const fileName = grade && classNum ? 
+          `${grade}학년_${classNum}반_자리배치.png` : 
+          '교실_자리배치.png';
+        
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            showToast('이미지 생성에 실패했습니다.');
+            return;
+          }
+          
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = fileName;
+          
+          document.body.appendChild(link);
+          link.click();
+          
+          setTimeout(() => {
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+          }, 100);
+          
+          showToast('✅ 이미지가 저장되었습니다!');
+        }, 'image/png', 1.0);
+        
+      } catch (error) {
+        showToast('❌ 이미지 저장에 실패했습니다. 다시 시도해주세요.');
+        console.error('Image save error:', error);
+      } finally {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        inputSection.style.display = 'block';
+        controls.style.display = 'flex';
+        legend.style.display = 'flex';
+        helpTexts.forEach(el => el.style.display = 'block');
+        
+        lockedSeatElements.forEach(seat => {
+          seat.classList.add('locked');
+          seat.style.background = 'linear-gradient(135deg, #fef5e7 0%, #ffeaa7 100%)';
+          seat.style.borderColor = '#f39c12';
+          seat.style.borderWidth = '3px';
+        });
+        
+        originalDisabledStyles.forEach(({element, display}) => {
+          element.style.visibility = '';
+          if (display) element.style.display = display;
+        });
+      }
+    }
+
+    function printSeating() {
+      if (students.length === 0 || !isStudentListSubmitted) {
+        showToast('⚠️ 먼저 학생 명단을 입력하고 배치해주세요!');
+        return;
+      }
+      
+      calculatePrintFontSize();
+      setTimeout(() => {
+        window.print();
+      }, 100);
+    }
+
+    function printTeacherView() {
+      if (students.length === 0 || !isStudentListSubmitted) {
+        showToast('⚠️ 먼저 학생 명단을 입력하고 배치해주세요!');
+        return;
+      }
+      
+      calculatePrintFontSize();
+      
+      const contentWrapper = document.querySelector('.content-wrapper');
+      const teacherDesk = document.getElementById('teacher-desk');
+      const classroomGrid = document.getElementById('classroom-grid');
+      
+      const originalParent = teacherDesk.parentElement;
+      const originalNextSibling = teacherDesk.nextSibling;
+      
+      const originalRowsHTML = Array.from(classroomGrid.children).map(row => row.cloneNode(true));
+      
+      contentWrapper.appendChild(teacherDesk);
+      teacherDesk.style.marginTop = '15mm';
+      teacherDesk.style.marginBottom = '2mm';
+      
+      const rows = Array.from(classroomGrid.children);
+      rows.reverse().forEach(row => classroomGrid.appendChild(row));
+      
+      rows.forEach(row => {
+        const seats = Array.from(row.querySelectorAll('.seat'));
+        const aisles = Array.from(row.querySelectorAll('.aisle'));
+        
+        row.innerHTML = '';
+        
+        const allElements = [];
+        let seatIndex = 0;
+        let aisleIndex = 0;
+        
+        for (let i = 0; i < 8; i++) {
+          if (i === 2 || i === 5) {
+            allElements.push(aisles[aisleIndex++]);
+          } else {
+            allElements.push(seats[seatIndex++]);
+          }
+        }
+        
+        allElements.reverse().forEach(el => row.appendChild(el));
+      });
+      
+      setTimeout(() => {
+        window.print();
+        
+        setTimeout(() => {
+          classroomGrid.innerHTML = '';
+          originalRowsHTML.forEach(row => {
+            const newRow = row.cloneNode(true);
+            const seatElements = newRow.querySelectorAll('.seat');
+            seatElements.forEach(seat => {
+              seat.addEventListener('click', handleSeatClick);
+              seat.addEventListener('dblclick', handleSeatDoubleClick);
+            });
+            classroomGrid.appendChild(newRow);
+          });
+          
+          seats.length = 0;
+          classroomGrid.querySelectorAll('.seat').forEach(seat => {
+            seats.push(seat);
+          });
+          
+          teacherDesk.style.marginTop = '';
+          teacherDesk.style.marginBottom = '3rem';
+          
+          if (originalNextSibling) {
+            originalParent.insertBefore(teacherDesk, originalNextSibling);
+          } else {
+            originalParent.appendChild(teacherDesk);
+          }
+        }, 500);
+      }, 100);
+    }
+
+    document.getElementById('go-to-separation-btn').addEventListener('click', () => {
+      showPage('separation-page');
+    });
+
+    document.getElementById('go-to-main-btn').addEventListener('click', () => {
+      showPage('main-page');
+      const loaded = loadFromLocalStorage();
+      if (!loaded) {
+        initializeGrid();
+      }
+    });
+
+    document.getElementById('add-separation-group-btn').addEventListener('click', addSeparationGroup);
+
+    document.getElementById('reset-groups-btn').addEventListener('click', () => {
+      const container = document.getElementById('separation-groups-container');
+      container.innerHTML = '';
+      separationGroups = [];
+      separationGroupCounter = 0;
+      localStorage.removeItem('separationGroups');
+      showToast('🔄 모든 그룹이 초기화되었습니다');
+    });
+
+    document.getElementById('back-to-start-btn').addEventListener('click', () => {
+      saveSeparationGroups();
+      showPage('start-page');
+    });
+
+    document.getElementById('continue-to-main-btn').addEventListener('click', () => {
+      saveSeparationGroups();
+      showPage('main-page');
+      const loaded = loadFromLocalStorage();
+      if (!loaded) {
+        initializeGrid();
+      }
+    });
+
+    document.getElementById('submit-btn').addEventListener('click', submitStudentList);
+    document.getElementById('shuffle-btn').addEventListener('click', shuffleSeats);
+    document.getElementById('save-btn').addEventListener('click', saveAsImage);
+    document.getElementById('print-btn').addEventListener('click', printSeating);
+    document.getElementById('teacher-print-btn').addEventListener('click', printTeacherView);
+    document.getElementById('bw-mode-btn').addEventListener('click', toggleBWMode);
+    document.getElementById('reset-btn').addEventListener('click', resetAll);
+
+    async function onConfigChange(config) {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      
+      const grade = document.getElementById('grade-input').value.trim();
+      const classNum = document.getElementById('class-input').value.trim();
+      const baseTitle = config.main_title || defaultConfig.main_title;
+      
+      document.getElementById('main-title').textContent = baseTitle;
+      
+      if (grade && classNum) {
+        document.getElementById('seating-title').textContent = `${grade}-${classNum} ${baseTitle}`;
+      } else {
+        document.getElementById('seating-title').textContent = baseTitle;
+      }
+      document.getElementById('input-label').textContent = config.input_label || defaultConfig.input_label;
+      document.getElementById('submit-btn').textContent = config.submit_button_text || defaultConfig.submit_button_text;
+      document.getElementById('shuffle-btn').textContent = config.shuffle_button_text || defaultConfig.shuffle_button_text;
+      document.getElementById('save-btn').textContent = config.save_button_text || defaultConfig.save_button_text;
+      document.getElementById('reset-btn').textContent = config.reset_button_text || defaultConfig.reset_button_text;
+      document.getElementById('teacher-desk').textContent = config.teacher_desk_label || defaultConfig.teacher_desk_label;
+      
+      document.body.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, #764ba2 100%)`;
+      document.querySelector('.content-wrapper').style.background = config.surface_color || defaultConfig.surface_color;
+      document.querySelectorAll('h1').forEach(el => {
+        el.style.color = 'white';
+        el.style.background = `linear-gradient(135deg, ${config.primary_action_color || defaultConfig.primary_action_color} 0%, #764ba2 100%)`;
+      });
+      document.querySelectorAll('label, .help-text, .legend-item, h2, .info-box').forEach(el => {
+        el.style.color = config.text_color || defaultConfig.text_color;
+      });
+      
+      const submitBtn = document.querySelector('.submit-btn-inline');
+      submitBtn.style.background = `linear-gradient(135deg, ${config.secondary_action_color || defaultConfig.secondary_action_color} 0%, #38a169 100%)`;
+      
+      const shuffleBtn = document.querySelector('.shuffle-btn');
+      shuffleBtn.style.background = `linear-gradient(135deg, ${config.primary_action_color || defaultConfig.primary_action_color} 0%, #764ba2 100%)`;
+      
+      const teacherDesk = document.querySelector('.teacher-desk');
+      teacherDesk.style.background = `linear-gradient(135deg, ${config.secondary_action_color || defaultConfig.secondary_action_color} 0%, #38a169 100%)`;
+      
+      document.querySelectorAll('h1').forEach(el => {
+        el.style.fontSize = `${baseSize * 2}px`;
+        el.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      });
+      document.querySelectorAll('label, .student-input, button, .legend-item, .group-input, .info-box').forEach(el => {
+        el.style.fontSize = `${baseSize}px`;
+        el.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      });
+      document.querySelectorAll('.seat').forEach(el => {
+        el.style.fontSize = `${baseSize * 1.4}px`;
+        el.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      });
+      document.querySelector('.teacher-desk').style.fontSize = `${baseSize * 1.2}px`;
+      document.querySelector('.teacher-desk').style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.querySelectorAll('.help-text').forEach(el => {
+        el.style.fontSize = `${baseSize * 0.85}px`;
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["main_title", config.main_title || defaultConfig.main_title],
+          ["input_label", config.input_label || defaultConfig.input_label],
+          ["submit_button_text", config.submit_button_text || defaultConfig.submit_button_text],
+          ["shuffle_button_text", config.shuffle_button_text || defaultConfig.shuffle_button_text],
+          ["save_button_text", config.save_button_text || defaultConfig.save_button_text],
+          ["reset_button_text", config.reset_button_text || defaultConfig.reset_button_text],
+          ["complete_message", config.complete_message || defaultConfig.complete_message],
+          ["teacher_desk_label", config.teacher_desk_label || defaultConfig.teacher_desk_label]
+        ])
+      });
+    }
+
+    loadSeparationGroups();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ac5aae2c382e9fd',t:'MTc2NTQ2MzI5Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
